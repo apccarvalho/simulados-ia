@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulados · Inteligência Artificial e Computacional</title>
+<meta name="description" content="Simulados por tema de Inteligência Artificial e Computacional: lógica, Prolog, algoritmos genéticos, ACO, PSO, ABC, aprendizado por reforço, autômatos celulares, visão computacional, CNN, detecção de objetos e robótica.">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f24; --muted:#5f6672; --line:#e3e1da;
+  --accent:#2f6f5e; --accent-soft:#e3f0eb; --ok:#1f7a4d; --ok-soft:#e2f4ea;
+  --bad:#b23a3a; --bad-soft:#fbe9e7; --warn:#a86b12;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14161a; --card:#1d2026; --ink:#eceef2; --muted:#a2a9b5; --line:#2e323a;
+    --accent:#6cc3a8; --accent-soft:#1f3530; --ok:#6fd39c; --ok-soft:#1c3328;
+    --bad:#f08c84; --bad-soft:#3a2222; --warn:#e0b25a; --shadow:none; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+header.top h1{font-size:1.65rem;line-height:1.2;margin:0;letter-spacing:-.01em}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:560px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:10px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){.btn.primary{color:#0f1a16}}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.modes{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.modes button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;
+  padding:8px 12px;border-radius:9px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px 16px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent)}
+.card .tag{font-size:.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.card h3{margin:0;font-size:1.05rem;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card .meta{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.card .best{font-weight:700}
+.card.geral{border-style:dashed}
+.quizhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.quizhead h2{margin:0;font-size:1.25rem}
+.quizhead .sub{color:var(--muted);font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.q .num{font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:6px}
+.q .from{font-size:.78rem;color:var(--accent);font-weight:700;margin-left:6px}
+.q h3{font-size:1.08rem;line-height:1.45;margin:0 0 14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:transparent;color:inherit;
+  border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt .l{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;
+  font-size:.8rem;font-weight:700;color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.95rem;border-left:4px solid}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}
+.fb.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fb b{display:block;margin-bottom:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.result{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;text-align:center}
+.result .big{font-size:3rem;font-weight:800;line-height:1;margin:8px 0}
+.result .msg{color:var(--muted);margin:0 0 18px}
+.result .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.review{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.review h3{margin:8px 0 0;font-size:1.05rem}
+.rv{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:14px 16px}
+.rv.okk{border-left-color:var(--ok)}
+.rv p{margin:4px 0}
+.rv .ans{font-size:.92rem}
+.rv .exp{color:var(--muted);font-size:.92rem}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+.hidden{display:none!important}
+@media (max-width:520px){ header.top h1{font-size:1.35rem} .q{padding:16px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Simulados de Inteligência Artificial e Computacional</h1>
+      <p>Escolha um tema, responda e veja a explicação de cada questão. As alternativas mudam de ordem a cada tentativa.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Modo de correção">
+      <button type="button" data-mode="estudo" aria-pressed="true">Modo estudo</button>
+      <button type="button" data-mode="prova" aria-pressed="false">Modo prova</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>
+    Questões elaboradas a partir dos slides das aulas de Inteligência Computacional (ADS · IFTM).
+    Material de estudo, não oficial. Confira sempre com o conteúdo das aulas.
+  </footer>
+</div>
+
+<script>
+// Banco de questões — cada questão: q (enunciado), o (alternativas), c (índice da correta), e (explicação)
+const CATEGORIAS = [
+{
+  id: "logica", nome: "Lógica e Agentes Lógicos", aula: "Aula 14",
+  desc: "Base de conhecimento, Mundo de Wumpus, lógica proposicional e de primeira ordem",
+  questoes: [
+    {q:"Qual é o componente central de um agente baseado em conhecimento?", o:["A base de conhecimento, formada por sentenças em uma linguagem lógica","Uma tabela de feromônio","Uma rede neural convolucional","Uma população de cromossomos"], c:0, e:"O agente lógico guarda o que sabe como sentenças numa base de conhecimento (BC) e usa inferência para derivar sentenças novas."},
+    {q:"No ciclo do KB-Agent, para que servem as operações TELL e ASK?", o:["TELL apaga a base e ASK reinicia o agente","TELL informa à base o que foi percebido e a ação feita; ASK pergunta à base qual ação executar","TELL envia mensagens a outros agentes; ASK lê sensores","As duas servem apenas para treinar o agente"], c:1, e:"O agente faz TELL da percepção, ASK de qual ação tomar e, depois, TELL da ação escolhida, incrementando o tempo t."},
+    {q:"No Mundo de Wumpus, o agente sente uma brisa. O que isso indica?", o:["O Wumpus está em uma sala vizinha","Há ouro na sala atual","Há um poço em pelo menos uma sala adjacente (não diagonal)","O agente bateu numa parede"], c:2, e:"Brisa = poço em quadrado adjacente. Fedor = Wumpus adjacente. Brilho = ouro na sala. Impacto = parede. Grito = Wumpus morreu."},
+    {q:"Na medida de desempenho do Mundo de Wumpus, quanto custa usar a flecha?", o:["−1","−10","−1000","+1000"], c:1, e:"+1000 por pegar o ouro, −1000 por cair num poço ou ser devorado, −1 por ação executada e −10 pelo uso da flecha."},
+    {q:"Como funciona a inferência por model checking?", o:["Aplica Modus Ponens até achar a resposta","Treina uma rede com exemplos","Enumera todos os modelos e verifica se α é verdadeira em todos os modelos em que a BC é verdadeira","Escolhe um modelo aleatório e testa α"], c:2, e:"BC ⊨ α se α é verdadeira em todo modelo onde a BC é verdadeira. É correto, mas o número de modelos cresce exponencialmente."},
+    {q:"No exemplo do Wumpus com 7 símbolos proposicionais relevantes, quantos modelos possíveis existem?", o:["7","14","49","128"], c:3, e:"Cada símbolo pode ser V ou F, então são 2⁷ = 128 modelos."},
+    {q:"A implicação P → Q é falsa em qual caso?", o:["P falso e Q verdadeiro","P verdadeiro e Q falso","P e Q falsos","P e Q verdadeiros"], c:1, e:"A implicação só é falsa quando a premissa é verdadeira e a conclusão é falsa. Ela não exige relação de causa entre P e Q."},
+    {q:"Pela lei de De Morgan, ¬(P ∧ Q) é equivalente a:", o:["¬P ∧ ¬Q","P ∨ Q","¬P ∨ ¬Q","P → Q"], c:2, e:"¬(H ∧ G) ≡ ¬H ∨ ¬G e ¬(H ∨ G) ≡ ¬H ∧ ¬G."},
+    {q:"Qual regra de inferência permite concluir Q a partir de P → Q e de P?", o:["Modus Ponens","Eliminação da conjunção","Contraposição","Resolução unitária"], c:0, e:"Modus Ponens: de uma implicação e da sua premissa, infere-se a conclusão."},
+    {q:"Qual equivalência é chamada de contraposição?", o:["(P → Q) ≡ (¬P ∨ Q)","(P → Q) ≡ (¬Q → ¬P)","(P ↔ Q) ≡ (P → Q) ∧ (Q → P)","¬(¬P) ≡ P"], c:1, e:"(H → G) ≡ (¬G → ¬H). A primeira opção é a eliminação de implicação; a terceira, a eliminação de bicondicional."},
+    {q:"O que a lógica de primeira ordem acrescenta em relação à lógica proposicional?", o:["Apenas mais conectivos","Valores entre 0 e 1","Objetos, relações, funções e os quantificadores ∀ e ∃","Operadores de tempo"], c:2, e:"A proposicional só tem fatos verdadeiros ou falsos. A de primeira ordem descreve objetos e relações e quantifica variáveis, o que a torna muito mais expressiva."},
+    {q:"Qual tipo de lógica é especializado em bases de dados com inconsistências?", o:["Lógica modal","Lógica temporal","Lógica multivalorada","Lógica paraconsistente"], c:3, e:"Modal trata de 'é necessário/possível'; temporal, de proposições no tempo; multivalorada, de graus de verdade; paraconsistente, de inconsistências."}
+  ]
+},
+{
+  id: "prolog", nome: "Prolog e Busca em Prolog", aula: "Aula 14",
+  desc: "Fatos, regras, unificação, backtracking, listas e buscas",
+  questoes: [
+    {q:"Em Prolog, como é formada uma regra?", o:["Por uma cabeça e um corpo: cabeca :- corpo.","Apenas por um fato terminado em ponto","Por um laço for","Por uma consulta ?-"], c:0, e:"A cabeça é verdadeira se o corpo for verdadeiro. Ex.: irma(X,Y) :- mulher(X), mulher(Y), pais(X,P), pais(Y,P)."},
+    {q:"Em Prolog, como se distingue uma variável de uma constante?", o:["Variáveis ficam entre aspas","Variáveis começam com letra maiúscula (ou _); constantes, com minúscula","Constantes começam com número","Não há diferença"], c:1, e:"joao e maria são constantes (átomos); X, Pessoa e _ são variáveis."},
+    {q:"No corpo de uma regra, o que significa a vírgula entre objetivos?", o:["OU lógico","Negação","E lógico (conjunção)","Fim da regra"], c:2, e:"A vírgula é conjunção. O ponto e vírgula é disjunção e o ponto final encerra a cláusula."},
+    {q:"O que é o backtracking em Prolog?", o:["Apagar a base de fatos","Ao falhar um objetivo, voltar ao último ponto de escolha e tentar outra alternativa","Executar as cláusulas de baixo para cima","Ordenar os fatos"], c:1, e:"Quando uma tentativa falha, Prolog desfaz a última instanciação e tenta a próxima cláusula. É assim que ele encontra todas as respostas com ';'."},
+    {q:"Dado conc([],L,L). e conc([X|L1],L2,[X|L3]) :- conc(L1,L2,L3). Qual a resposta de ?- conc([a,b],[c,d],L).?", o:["L = [c,d,a,b]","L = [[a,b],[c,d]]","L = [a,b,c,d]","false"], c:2, e:"conc concatena listas: vai tirando a cabeça da primeira lista até ela ficar vazia e então devolve a segunda."},
+    {q:"Na notação de listas [X|Y], o que representam X e Y?", o:["X é a cabeça (primeiro elemento) e Y é a cauda (o resto da lista)","X é o último elemento e Y o primeiro","X e Y são dois elementos quaisquer","X é o tamanho e Y a lista"], c:0, e:"Para [a,b,c]: X = a e Y = [b,c]. É a base de predicados recursivos como membro, conc e inverter."},
+    {q:"Por que a busca em profundidade é tão natural em Prolog?", o:["Porque Prolog não aceita recursão","Porque o próprio mecanismo de resolução de Prolog já explora em profundidade com backtracking","Porque Prolog usa filas por padrão","Porque é a única busca completa"], c:1, e:"Prolog tenta o primeiro objetivo, desce até o fim e só volta quando falha, exatamente como a busca em profundidade."},
+    {q:"Qual é o objetivo da busca em profundidade com limite?", o:["Encontrar sempre o caminho mais curto","Evitar descer infinitamente em ramos muito longos ou com ciclos","Usar menos regras","Ordenar os nós pelo custo"], c:1, e:"O limite corta a descida a partir de certa profundidade, o que impede laços infinitos (mas pode não achar soluções mais profundas)."},
+    {q:"Que estrutura a busca em largura usa para decidir o próximo caminho a expandir?", o:["Pilha (o último a entrar sai primeiro)","Fila (o primeiro a entrar sai primeiro)","Tabela hash","Árvore binária de busca"], c:1, e:"A largura expande todos os nós de um nível antes do próximo. Por isso encontra o caminho com menos passos."},
+    {q:"Qual busca usa f(n) = g(n) + h(n), somando o custo até o nó com a estimativa até o objetivo?", o:["Profundidade","Largura","A*","Busca cega com limite"], c:2, e:"O A* é uma busca heurística: g(n) é o custo real até n e h(n) é a estimativa de n até o objetivo."},
+    {q:"Qual destes é um problema clássico resolvido em Prolog na aula?", o:["Classificação do MNIST","O fazendeiro, o lobo, a cabra e a couve","Detecção de objetos no COCO","Controle PID"], c:1, e:"Também foram citados as oito rainhas e as Torres de Hanói."}
+  ]
+},
+{
+  id: "ag", nome: "Algoritmos Genéticos", aula: "Aula 15",
+  desc: "Computação evolutiva, seleção, crossover, mutação e teoria dos esquemas",
+  questoes: [
+    {q:"Em um algoritmo genético, o que é a aptidão (fitness)?", o:["O número de genes do cromossomo","Uma medida da qualidade do indivíduo como solução do problema","A taxa de mutação","O tamanho da população"], c:1, e:"A aptidão quantifica quão boa é a solução. Ela guia a seleção: os mais aptos têm mais chance de reproduzir."},
+    {q:"Na seleção por roleta, como é a chance de um indivíduo ser escolhido?", o:["Igual para todos","Proporcional à sua aptidão em relação à soma das aptidões","Apenas o melhor é escolhido","Inversamente proporcional à aptidão"], c:1, e:"Cada indivíduo ocupa uma fatia da roleta igual a fitness / soma dos fitness."},
+    {q:"Aptidões: S1 = 3,26; S2 = 8,15; S3 = 3,05; S4 = 1,03; S5 = 5,04. Qual é a aptidão relativa de S2 na roleta?", o:["≈ 8,2%","≈ 20%","≈ 39,7%","≈ 50%"], c:2, e:"Soma = 20,53. Aptidão relativa de S2 = 8,15 / 20,53 ≈ 0,397, ou seja, 39,7% da roleta."},
+    {q:"Como funciona a seleção por torneio?", o:["Sorteia um subgrupo de indivíduos e o melhor do subgrupo é selecionado","Ordena todos e pega sempre o primeiro","Gira uma roleta proporcional ao fitness","Escolhe o pior para dar diversidade"], c:0, e:"O tamanho do torneio controla a pressão seletiva: torneios maiores favorecem mais os melhores."},
+    {q:"Na seleção por ranking, a probabilidade de seleção depende de quê?", o:["Do valor absoluto da aptidão","Da posição do indivíduo na ordenação da população","Da idade do indivíduo","De um sorteio uniforme"], c:1, e:"Ela evita que um 'super-indivíduo' domine a roleta logo no início, porque só a posição importa."},
+    {q:"Qual é o papel principal da mutação em um AG?", o:["Combinar dois pais","Manter a diversidade e evitar a convergência prematura","Escolher os pais","Calcular a aptidão"], c:1, e:"A mutação altera genes aleatoriamente e introduz novidade. O crossover recombina o que já existe nos pais."},
+    {q:"O que é elitismo?", o:["Eliminar os melhores para dar chance aos outros","Copiar os melhores indivíduos diretamente para a próxima geração","Aumentar a taxa de mutação","Usar só o torneio"], c:1, e:"O elitismo garante que a melhor solução encontrada não se perca de uma geração para outra."},
+    {q:"No caixeiro viajante (cromossomo = permutação de cidades), por que não se usa o crossover simples de um ponto?", o:["Porque ele é lento","Porque pode gerar filhos com cidades repetidas e outras faltando","Porque não usa aptidão","Porque só funciona com números reais"], c:1, e:"Para permutações usam-se operadores como PMX, OX (ordem) e crossover cíclico, que geram rotas válidas."},
+    {q:"Pressão seletiva muito alta tende a causar:", o:["Exploração excessiva e convergência lenta","Convergência prematura para um ótimo local","Aumento da diversidade","Nenhum efeito"], c:1, e:"Se o melhor é escolhido quase sempre, a população fica parecida rápido demais e perde diversidade."},
+    {q:"Para o esquema H = 1**0*, qual é a ordem o(H) e o comprimento δ(H)?", o:["o(H) = 2 e δ(H) = 3","o(H) = 3 e δ(H) = 2","o(H) = 5 e δ(H) = 4","o(H) = 2 e δ(H) = 5"], c:0, e:"Ordem = número de posições definidas (1 e 0) = 2. Comprimento = distância entre a primeira e a última posição definida = 4 − 1 = 3."},
+    {q:"Segundo a teoria dos esquemas, quais esquemas tendem a crescer ao longo das gerações?", o:["Longos, de alta ordem e aptidão abaixo da média","Curtos, de baixa ordem e aptidão acima da média","Qualquer esquema com muitos asteriscos","Apenas os esquemas sem posições definidas"], c:1, e:"Esquemas curtos e de baixa ordem são menos destruídos por crossover e mutação. Se forem acima da média, ganham amostras exponencialmente (blocos construtivos)."},
+    {q:"Qual a diferença entre um AG e o Simulated Annealing?", o:["O AG trabalha com uma população de soluções; o SA, com uma única solução","O SA usa crossover","O AG não usa aleatoriedade","Nenhuma, são o mesmo algoritmo"], c:0, e:"O AG é baseado em população e combina soluções. O SA melhora uma única solução aceitando pioras com uma probabilidade que diminui (temperatura)."}
+  ]
+},
+{
+  id: "aco", nome: "Colônia de Formigas (ACO)", aula: "Aula 16",
+  desc: "Ant System, feromônio, variantes e aplicações",
+  questoes: [
+    {q:"O que o experimento da ponte binária mostrou?", o:["Que as formigas escolhem sempre o ramo da esquerda","Que, com o tempo, as formigas convergem para o ramo mais curto, pois nele o feromônio se acumula mais rápido","Que o feromônio não influencia o caminho","Que as formigas se comunicam pela dança"], c:1, e:"No ramo curto as idas e voltas são mais rápidas, mais feromônio é depositado por unidade de tempo e mais formigas passam a escolhê-lo (retroalimentação positiva)."},
+    {q:"Como as formigas se comunicam no ACO?", o:["Diretamente, por mensagens","Indiretamente, modificando o ambiente com feromônio (estigmergia)","Pela dança","Por uma memória global gBest"], c:1, e:"Estigmergia: a comunicação acontece pelo ambiente. Cada formiga reage às trilhas deixadas pelas outras."},
+    {q:"No Ant System aplicado ao caixeiro viajante, qual é a informação heurística ηij?", o:["dij","1/dij","τij","O número de formigas"], c:1, e:"η = 1/d: cidades mais próximas são mais atraentes. O feromônio τ é o outro fator da probabilidade de transição."},
+    {q:"A probabilidade de ir de i para j é proporcional a τij^α · ηij^β. O que acontece se β for muito maior que α?", o:["As formigas ignoram a distância","As formigas ficam quase gulosas, escolhendo a cidade mais próxima","As formigas seguem só o feromônio","O feromônio evapora mais rápido"], c:1, e:"α pesa a experiência coletiva (feromônio) e β pesa a heurística (distância). β muito alto vira um algoritmo guloso."},
+    {q:"Saindo da cidade 1, com feromônio igual em todas as arestas, β = 1, d₁₂ = 1,0 e d₁₃ = 2,5, e apenas as cidades 2 e 3 disponíveis. Qual a probabilidade de ir para a cidade 2?", o:["≈ 0,29","0,50","≈ 0,71","1,00"], c:2, e:"η₁₂ = 1/1 = 1 e η₁₃ = 1/2,5 = 0,4. P(2) = 1 / (1 + 0,4) ≈ 0,714."},
+    {q:"Qual é a função da evaporação do feromônio?", o:["Reforçar as rotas mais curtas","Esquecer rotas ruins e evitar convergência prematura","Definir a cidade inicial","Calcular distâncias"], c:1, e:"Sem evaporação, as primeiras rotas (mesmo ruins) acumulariam feromônio para sempre."},
+    {q:"No depósito Δτ = Q / Lk, qual formiga deposita mais feromônio?", o:["A que fez a rota mais longa","A que fez a rota mais curta","Todas depositam igual","A primeira a sair"], c:1, e:"Lk é o comprimento da rota da formiga k. Rota menor → depósito maior nas arestas usadas."},
+    {q:"O que caracteriza o Elitist Ant System (EAS)?", o:["Apenas a pior formiga deposita feromônio","A melhor rota encontrada até o momento recebe um reforço extra de feromônio","Não há evaporação","As formigas são repelidas pelo feromônio"], c:1, e:"O elitismo concentra a busca perto da melhor solução global."},
+    {q:"No Ant Colony System (ACS), o que é a regra proporcional pseudoaleatória?", o:["Com probabilidade q₀ a formiga escolhe a melhor aresta; caso contrário, sorteia como no Ant System","A formiga escolhe sempre ao acaso","A formiga nunca usa feromônio","A formiga escolhe a cidade mais distante"], c:0, e:"É um equilíbrio entre explotação (melhor aresta) e exploração (sorteio proporcional)."},
+    {q:"No Inverted Ant System, aplicado à vigilância com robôs, como o feromônio é usado?", o:["Atrai os robôs para as mesmas células","É repulsivo: os robôs preferem células com menos feromônio, cobrindo áreas pouco visitadas","Não é usado","Indica onde estão as paredes"], c:1, e:"A probabilidade favorece células com pouco feromônio (ρmax − x), o que espalha os robôs e melhora a cobertura do ambiente."},
+    {q:"Por que combinar o ACO com Busca Tabu?", o:["Para eliminar o feromônio","Para proibir temporariamente o retorno a posições recentes e evitar ciclos","Para transformar o ACO em AG","Para usar uma só formiga"], c:1, e:"A lista tabu guarda movimentos recentes e impede que os agentes fiquem andando em círculos."},
+    {q:"Qual é uma diferença entre formigas reais e artificiais?", o:["As artificiais não usam feromônio","As artificiais têm memória (ex.: lista de cidades visitadas) e atuam em tempo discreto","As reais resolvem o caixeiro viajante","Não há diferença"], c:1, e:"As formigas artificiais lembram quais cidades já visitaram para montar rotas válidas e o tempo avança em iterações."}
+  ]
+},
+{
+  id: "pso", nome: "Enxame de Partículas (PSO)", aula: "Aula 16",
+  desc: "Velocidade, pBest, gBest e coeficientes cognitivo-sociais",
+  questoes: [
+    {q:"No PSO, como a informação é compartilhada entre as partículas?", o:["Por feromônio no ambiente","Pela dança","Pela melhor posição já encontrada pelo enxame (gBest), consultada por todas","Por crossover"], c:2, e:"Cada partícula usa sua melhor posição (pBest) e a melhor do grupo (gBest) para ajustar a velocidade."},
+    {q:"Na equação da aula v = c1·v + c2·rand1·(pBest − x) + c3·rand2·(gBest − x), o que representa c1?", o:["A confiança no grupo","A confiança na própria experiência (pBest)","A inércia: o quanto a partícula mantém a direção atual","O limite de velocidade"], c:2, e:"Na notação da aula: c1 = inércia, c2 = componente cognitivo (pBest), c3 = componente social (gBest). Na literatura a inércia costuma ser ω."},
+    {q:"O que é o pBest?", o:["A melhor posição encontrada pela própria partícula até agora","A melhor posição do enxame","A posição inicial","A velocidade máxima"], c:0, e:"pBest é a memória individual; gBest é a memória coletiva."},
+    {q:"Partícula em x = 1, v = 2, pBest = 2, gBest = 5. Com c1 = 0,5, c2 = 1, c3 = 2 e rand1 = rand2 = 0,5, qual é a nova posição?", o:["x = 3","x = 5","x = 6,5","x = 7"], c:2, e:"v = 0,5·2 + 1·0,5·(2−1) + 2·0,5·(5−1) = 1 + 0,5 + 4 = 5,5. Nova posição: x = 1 + 5,5 = 6,5."},
+    {q:"Para que serve o limite (−vmax, +vmax)?", o:["Para impedir que as partículas extrapolem o espaço de busca","Para acelerar a convergência","Para definir o gBest","Para gerar diversidade"], c:0, e:"Sem limite, a velocidade pode crescer demais e as partículas 'explodem' para fora da região de interesse."},
+    {q:"Qual é a principal desvantagem do PSO citada na aula?", o:["Precisa de derivadas","Tem muitos parâmetros","Acha rápido a região boa, mas é lento no ajuste fino","Não pode ser paralelizado"], c:2, e:"As partículas oscilam em torno do gBest. Por isso surgiram o peso de inércia ω e o fator de constrição χ."},
+    {q:"Qual destas é uma vantagem do PSO?", o:["Exige o gradiente da função","Não requer cálculo de derivadas e tem implementação simples","Só funciona com variáveis binárias","Garante o ótimo global sempre"], c:1, e:"Outras vantagens: poucos parâmetros, adaptável a computadores paralelos e insensível à escala das variáveis."},
+    {q:"PSO e Simulated Annealing: como classificá-los?", o:["Os dois são baseados em população","PSO é baseado em população; SA é baseado em solução única","PSO é solução única; SA é população","Nenhum dos dois é metaheurística"], c:1, e:"PSO mantém um enxame de partículas; SA evolui uma única solução, aceitando pioras de forma controlada."},
+    {q:"Qual a diferença entre as topologias gBest e lBest?", o:["Em gBest cada partícula vê o melhor do enxame inteiro; em lBest, só o melhor entre seus vizinhos","Em lBest não há vizinhos","gBest é mais lenta para convergir","Não existe lBest"], c:0, e:"gBest converge mais rápido, mas pode prender-se num ótimo local. lBest espalha a informação devagar e mantém mais diversidade."},
+    {q:"Para qual tipo de problema o PSO foi criado originalmente?", o:["Caminhos em grafos","Otimização contínua (variáveis reais)","Classificação de imagens","Prova de teoremas"], c:1, e:"As posições e velocidades são vetores de números reais. Para problemas discretos é preciso adaptar."},
+    {q:"Qual destas aplicações do PSO aparece na aula?", o:["Sintonização de controladores PID","Prova de teoremas em Prolog","Detecção de bordas com Canny","Unificação de termos"], c:0, e:"Também foram citados despacho econômico de carga, projeto de antenas, robótica e processamento de imagens."}
+  ]
+},
+{
+  id: "abc", nome: "Colônia de Abelhas (ABC)", aula: "Aula 17",
+  desc: "Campeiras, seguidoras, escudeiras, dança e abandono de fontes",
+  questoes: [
+    {q:"Como as abelhas reforçam as melhores fontes de alimento?", o:["Depositando feromônio","Pelo recrutamento: a dança atrai mais seguidoras para as fontes melhores","Pelo gBest","Eliminando as abelhas fracas"], c:1, e:"A comunicação é direta, pela dança. Fontes melhores recebem mais abelhas, e a vizinhança delas é mais explorada."},
+    {q:"Qual é o meio de comunicação mais utilizado pelas abelhas, segundo a aula?", o:["Som","Tato","Dança","Estímulo eletromagnético"], c:2, e:"A dança informa a distância e a localização da fonte de alimento."},
+    {q:"Qual é o papel das abelhas campeiras no algoritmo?", o:["Ovulação","Explorar as fontes de alimento e trazer a informação (néctar/aptidão)","Apenas proteger a colmeia","Produzir mel"], c:1, e:"As campeiras ficam associadas a fontes e exploram sua vizinhança. As seguidoras escolhem fontes a partir da informação delas."},
+    {q:"Como uma abelha seguidora escolhe a fonte a explorar?", o:["Ao acaso, com chance igual","Com probabilidade proporcional à aptidão: Pi = fit(xi) / Σ fit(xn)","Sempre a mais próxima","Sempre a pior, para explorar"], c:1, e:"É uma seleção por roleta: fontes com mais néctar têm mais chance de serem escolhidas."},
+    {q:"Três fontes com aptidões 2, 3 e 5. Qual a probabilidade de uma seguidora escolher a fonte de aptidão 5?", o:["0,2","0,3","0,5","1,0"], c:2, e:"P = 5 / (2 + 3 + 5) = 5/10 = 0,5."},
+    {q:"O que acontece com uma fonte que não melhora após 'lim' tentativas?", o:["Recebe mais abelhas","É abandonada, e uma escudeira procura uma nova fonte aleatória","Vira o gBest","Tem o néctar dobrado"], c:1, e:"O abandono é o equivalente da evaporação nas formigas: esquece soluções estagnadas e ajuda a escapar de ótimos locais."},
+    {q:"Qual é a função das abelhas escudeiras (exploradoras)?", o:["Seguir as campeiras","Buscar aleatoriamente novas fontes de alimento no espaço de busca","Memorizar o gBest","Dançar para recrutar"], c:1, e:"Elas garantem exploração global, substituindo fontes abandonadas."},
+    {q:"Para que tipo de problema a ABC foi criada originalmente (Karaboga, 2005)?", o:["Caixeiro viajante","Otimização de funções numéricas contínuas","Detecção de objetos","Prova lógica"], c:1, e:"A ABC nasceu para funções contínuas, multidimensionais e multimodais. Depois foi adaptada para problemas combinatórios."},
+    {q:"Para aplicar abelhas ao caixeiro viajante, o que precisa mudar?", o:["Nada","A fórmula contínua de vizinhança é trocada por operadores de permutação (troca, inversão 2-opt, inserção)","As abelhas passam a usar feromônio","A aptidão passa a ser a distância (quanto maior, melhor)"], c:1, e:"Não faz sentido somar e subtrair cidades. A solução vira uma rota e a vizinhança é gerada alterando a ordem."},
+    {q:"Qual a principal diferença de comunicação entre formigas e abelhas?", o:["Formigas: indireta pelo ambiente (estigmergia); abelhas: direta pela dança","Formigas: dança; abelhas: feromônio","As duas usam só o ambiente","Nenhuma delas troca informação"], c:0, e:"A formiga marca o caminho; a abelha volta à colmeia e conta onde está a comida."}
+  ]
+},
+{
+  id: "bio", nome: "Outros Bio-inspirados", aula: "Aula 17",
+  desc: "Bactérias, peixes, vaga-lumes, sistemas imunológicos e memético",
+  questoes: [
+    {q:"O algoritmo de forrageamento por bactérias (BFOA) é baseado em qual organismo?", o:["Saccharomyces cerevisiae","Escherichia coli","Abelha Apis mellifera","Vaga-lume"], c:1, e:"Proposto por Kevin Passino (2001), imita como a E. coli localiza e ingere alimento."},
+    {q:"O que é quimiotaxia?", o:["Atração de células por um estímulo químico","Divisão celular","Uma dança de abelhas","Um tipo de crossover"], c:0, e:"As bactérias migram para áreas ricas em nutrientes, alternando nados (movimento numa direção) e giros (mudança de direção)."},
+    {q:"No BFOA, como a bactéria se movimenta durante a quimiotaxia?", o:["Só por teletransporte","Por nados e giros: se a posição for favorável, continua nadando; senão, gira","Seguindo o gBest","Pela dança"], c:1, e:"Depois vêm a reprodução (a metade mais forte se duplica e a outra é eliminada) e a eliminação-dispersão."},
+    {q:"No algoritmo de cardume de peixes (AFSA), o que é o parâmetro 'Visual'?", o:["A cor do peixe","O campo de visão do peixe, que define quais vizinhos ele percebe","O número de peixes","A função objetivo"], c:1, e:"Cada peixe considera as próprias características e as dos peixes próximos dentro do seu campo de visão."},
+    {q:"No algoritmo de vaga-lumes (Firefly), como os vaga-lumes se movem?", o:["O mais brilhante se move até o menos brilhante","O menos brilhante se move em direção ao mais brilhante","Todos ficam parados","Movem-se apenas ao acaso"], c:1, e:"O brilho representa a qualidade da solução e a atratividade diminui com a distância (coeficiente de absorção da luz)."},
+    {q:"Os sistemas imunológicos artificiais se baseiam principalmente em qual teoria?", o:["Teoria da evolução por crossover","Teoria da seleção clonal","Teoria dos esquemas","Teoria do controle"], c:1, e:"Anticorpos com maior afinidade ao antígeno são clonados e os clones sofrem mutação, melhorando a solução."},
+    {q:"Em um sistema imunológico artificial, o que corresponde à aptidão (fitness)?", o:["O número de clones","A afinidade entre o anticorpo e o antígeno","O tamanho da população","A temperatura"], c:1, e:"O anticorpo é a solução candidata e o antígeno é o problema. Maior afinidade = melhor solução."},
+    {q:"O que caracteriza um algoritmo memético?", o:["Um AG sem mutação","Um processo evolutivo (como o AG) combinado com busca local","Uma colônia de formigas com dança","Uma rede neural profunda"], c:1, e:"Cada indivíduo é refinado por busca local, o que acelera o ajuste fino das soluções."},
+    {q:"Qual é o sistema imunológico que aprende e se adapta a novos patógenos?", o:["Inato","Adaptativo","Nervoso","Digestivo"], c:1, e:"Existem dois tipos: o inato (resposta genérica) e o adaptativo, que inspira os algoritmos de seleção clonal."}
+  ]
+},
+{
+  id: "rl", nome: "Aprendizado por Reforço", aula: "Aula 20",
+  desc: "Políticas, funções de valor, Q-Learning e ε-greedy",
+  questoes: [
+    {q:"O que diferencia o aprendizado por reforço do supervisionado?", o:["O agente recebe exemplos rotulados","O agente aprende interagindo com o ambiente e recebendo recompensas, sem exemplos de resposta certa","O agente só agrupa dados","O agente não recebe nenhum retorno"], c:1, e:"É útil quando é impraticável ter exemplos do comportamento correto para toda situação."},
+    {q:"Qual é o objetivo do agente no aprendizado por reforço?", o:["Maximizar só a recompensa imediata","Aprender uma política que maximize o total de recompensas","Visitar todos os estados igualmente","Minimizar o número de ações"], c:1, e:"Às vezes vale aceitar recompensa 0 agora para ganhar +10 depois."},
+    {q:"Formalmente, uma política de ações π é:", o:["π: S → A, a ação a executar em cada estado","π: A → S","A soma das recompensas","A probabilidade de transição"], c:0, e:"No robô: π(chão sujo) = aspirar; π(chão limpo) = mover."},
+    {q:"Por que se usa o fator de desconto γ?", o:["Para acelerar o aprendizado","Para evitar que a soma de recompensas cresça infinitamente, dando menos peso ao futuro distante","Para escolher ações aleatórias","Para definir os estados"], c:1, e:"V(s) = r0 + γr1 + γ²r2 + ... com 0 ≤ γ < 1. A velocidade de aprendizado é α, não γ."},
+    {q:"O agente recebe as recompensas 0, 0 e 10 nos três primeiros passos. Com γ = 0,9, qual é o valor descontado?", o:["10","9","8,1","0"], c:2, e:"V = 0 + 0,9·0 + 0,9²·10 = 0,81·10 = 8,1."},
+    {q:"Qual é a diferença entre Vπ(s) e Qπ(s, a)?", o:["São iguais","V avalia estar num estado; Q avalia executar uma ação específica naquele estado","V é para ambientes estocásticos","Q é a taxa de aprendizado"], c:1, e:"Qπ(s, a) = r(s, a) + γVπ(s′). Com Q, o agente compara ações diretamente."},
+    {q:"Na atualização Q[s][a] ← Q[s][a] + α[r + γ·max Q[s′][a′] − Q[s][a]], o que representa α?", o:["O fator de desconto","A taxa de aprendizado","A probabilidade de explorar","A recompensa"], c:1, e:"0 < α ≤ 1. Quanto maior, mais a nova experiência substitui o valor antigo. Cuidado: na aula, α(s, a) também aparece como função de transição."},
+    {q:"Tabela Q zerada. O robô está em 'chão sujo', aspira, recebe +10 e vai para 'chão limpo'. Com α = 0,5 e γ = 0,9, qual o novo Q[sujo][aspirar]?", o:["10","5","9","4,5"], c:1, e:"Q = 0 + 0,5·[10 + 0,9·0 − 0] = 5."},
+    {q:"Agora Q[sujo][aspirar] = 5. O robô em 'chão limpo' se move (r = 0) e chega a 'chão sujo'. Com α = 0,5 e γ = 0,9, qual o novo Q[limpo][mover]?", o:["0","2,25","4,5","5"], c:1, e:"Q = 0 + 0,5·[0 + 0,9·5 − 0] = 2,25. A recompensa futura foi propagada para trás."},
+    {q:"Episódio 3: Q[sujo][aspirar] = 5 e Q[limpo][mover] = 2,25. O robô aspira de novo (r = +10) e vai para 'chão limpo'. Com α = 0,5 e γ = 0,9, qual o novo Q[sujo][aspirar]?", o:["7,5","8,5125","10","12,025"], c:1, e:"Q = 5 + 0,5·[10 + 0,9·2,25 − 5] = 5 + 0,5·7,025 = 8,5125."},
+    {q:"Como funciona a estratégia ε-greedy?", o:["Sempre a ação de maior Q","Sempre uma ação aleatória","Com probabilidade ε explora (ação aleatória); nas demais vezes usufrui (ação de maior Q)","Escolhe a ação de menor Q"], c:2, e:"É comum começar com ε alto (explorar mais) e diminuir ao longo do aprendizado."},
+    {q:"Por que é chamado de dilema 'explorar ou usufruir'?", o:["Porque explorar é sempre melhor","Porque só usufruir pode prender o agente numa ação boa mas não ótima, e só explorar nunca aproveita o que aprendeu","Porque o agente não tem recompensa","Porque γ precisa ser zero"], c:1, e:"O equilíbrio entre os dois depende, por exemplo, da fase do aprendizado (início ou final)."}
+  ]
+},
+{
+  id: "ac", nome: "Autômatos Celulares", aula: "Aula 21",
+  desc: "Definição formal, vizinhanças, regras elementares e Jogo da Vida",
+  questoes: [
+    {q:"Um autômato celular é definido formalmente pela tupla ⟨L, S, N, f⟩. O que é f?", o:["O conjunto de posições","O conjunto de estados","A vizinhança","A função local de transição"], c:3, e:"L = posições (reticulado), S = estados finitos, N = vizinhança, f: S^|N| → S = regra local."},
+    {q:"Como acontece a atualização das células em um AC clássico?", o:["Uma célula por vez, em ordem aleatória","De modo síncrono: todas as células são atualizadas ao mesmo tempo","Só as células vivas","Só as bordas"], c:1, e:"O estado no tempo t+1 depende dos estados dos vizinhos no tempo t, aplicados simultaneamente a toda a grade."},
+    {q:"Quantos vizinhos (sem contar a própria célula) tem a vizinhança de Moore em 2D?", o:["4","6","8","9"], c:2, e:"Moore inclui as diagonais (8 vizinhos). Von Neumann tem só os 4 ortogonais."},
+    {q:"Quantas regras existem para um AC elementar 1D com S = {0, 1} e N = {−1, 0, 1}?", o:["8","16","128","256"], c:3, e:"São 2³ = 8 vizinhanças possíveis, e cada uma pode levar a 0 ou 1: 2⁸ = 256 regras."},
+    {q:"Na Regra 30 (30 = 00011110 em binário), qual o resultado de f(1, 0, 0)?", o:["0","1","Depende do tempo","Indefinido"], c:1, e:"Vizinhanças de 111 a 000 → 0,0,0,1,1,1,1,0. A vizinhança 100 é a quarta → 1."},
+    {q:"Qual regra elementar é conhecida por ser Turing-completa (computacionalmente universal)?", o:["Regra 30","Regra 90","Regra 110","Regra 255"], c:2, e:"A Regra 110 pode simular qualquer algoritmo. A Regra 30 é famosa pelo comportamento caótico."},
+    {q:"Para que a Regra 30 é usada, segundo a aula?", o:["Geração de pseudoaleatoriedade e criptografia simples","Detecção de bordas","Controle PID","Ordenação de listas"], c:0, e:"A partir de uma única célula ativa ela gera um padrão caótico."},
+    {q:"No Jogo da Vida de Conway, uma célula morta com exatamente 3 vizinhas vivas:", o:["Continua morta","Torna-se viva","Fica oscilando","Some da grade"], c:1, e:"Regras: viva com 2 ou 3 vizinhas sobrevive; morta com exatamente 3 nasce; nos outros casos morre ou continua morta."},
+    {q:"No Jogo da Vida, uma célula viva com 4 vizinhas vivas:", o:["Sobrevive","Morre (superpopulação)","Se reproduz","Vira glider"], c:1, e:"Só sobrevive com 2 ou 3 vizinhas. Com 4 ou mais morre por superpopulação; com menos de 2, por isolamento."},
+    {q:"Quando um AC é reversível?", o:["Quando a função global F é bijetiva, de modo que existe F⁻¹","Quando tem estados contínuos","Quando usa vizinhança de Moore","Quando é probabilístico"], c:0, e:"Nenhuma informação é perdida: cada configuração tem um único antecessor."},
+    {q:"Segundo Wolfram, quantas classes de comportamento existem para os ACs?", o:["2","3","4","256"], c:2, e:"Homogêneo (estável), periódico (oscilação), caótico e complexo (estruturas que se auto-organizam)."},
+    {q:"O que diferencia um AC probabilístico?", o:["Usa uma variável aleatória r ∼ U(0, 1) na transição","Tem infinitos estados","Não tem vizinhança","É sempre reversível"], c:0, e:"É usado para modelar fenômenos estocásticos, como fogo (célula pega fogo se vizinho em fogo e r < p) e epidemias."}
+  ]
+},
+{
+  id: "vc", nome: "Visão Computacional", aula: "Aula 22",
+  desc: "Pipeline, PDI × VC, bordas, segmentação, morfologia e descritores",
+  questoes: [
+    {q:"Qual é a diferença entre Processamento Digital de Imagens (PDI) e Visão Computacional (VC)?", o:["São sinônimos","PDI: imagem → imagem modificada; VC: imagem → interpretação de alto nível (ex.: um rótulo)","PDI usa IA e VC não","VC só trabalha com vídeo"], c:1, e:"PDI melhora ou manipula a imagem (filtros, contraste). VC extrai significado e compreende a cena."},
+    {q:"Qual é a ordem correta do fluxo básico de um sistema de VC?", o:["Classificação → aquisição → segmentação","Aquisição → pré-processamento → segmentação → extração de características → decisão/classificação","Extração → aquisição → decisão","Pré-processamento → decisão → aquisição"], c:1, e:"A qualidade da aquisição influencia todas as etapas seguintes."},
+    {q:"Uma imagem RGB de 1000 × 1000 pixels tem quantos valores numéricos?", o:["1 milhão","2 milhões","3 milhões","1000"], c:2, e:"São três matrizes de 1000 × 1000 (R, G e B)."},
+    {q:"Qual detector de bordas é multiestágio (suavização, gradiente, limiarização) e considerado um dos melhores clássicos?", o:["Sobel","Prewitt","Canny","Harris"], c:2, e:"Sobel e Prewitt usam derivadas parciais (gradiente). Harris detecta cantos, não bordas."},
+    {q:"Qual técnica de segmentação trata a imagem como um relevo topográfico e a 'inunda'?", o:["Limiarização","Watershed (divisor de águas)","Region growing","HOG"], c:1, e:"Limiarização separa pixels por um valor de intensidade; region growing cresce regiões a partir de sementes."},
+    {q:"Na morfologia matemática, o que é a abertura (opening)?", o:["Dilatação seguida de erosão","Erosão seguida de dilatação","Duas dilatações","Inversão das cores"], c:1, e:"Abertura remove ruído 'sal' (pontos brancos). O fechamento (dilatação → erosão) preenche buracos 'pimenta'."},
+    {q:"Qual operação morfológica 'corrói' as bordas dos objetos brancos e remove pixels brancos isolados?", o:["Dilatação","Erosão","Fechamento","Equalização"], c:1, e:"A dilatação faz o oposto: expande os objetos e fecha pequenos buracos."},
+    {q:"O detector de Harris encontra:", o:["Cantos: pontos com grande variação de gradiente em duas direções","Linhas retas","Regiões de mesma cor","Rostos"], c:0, e:"Cantos são pontos robustos, bons para rastreamento."},
+    {q:"Qual característica é típica do SIFT?", o:["Descritor binário e muito rápido","Invariante a escala e rotação, vetor de 128 dimensões, mas computacionalmente caro","Só funciona em tons de cinza fixos","Usa imagens integrais"], c:1, e:"O SURF acelera usando imagens integrais. O ORB é binário e muito rápido."},
+    {q:"Por que o ORB é rápido no matching?", o:["Usa GPU obrigatoriamente","Gera descritores binários comparados pela distância de Hamming","Tem 1024 dimensões","Não detecta pontos-chave"], c:1, e:"Ele combina o detector FAST com o descritor BRIEF modificado para rotação. É ideal para tempo real em celulares e robôs."},
+    {q:"Para que o descritor HOG é classicamente usado?", o:["Detecção de pessoas, normalmente com um classificador SVM","Compressão de imagens","Criptografia","Geração de imagens"], c:0, e:"HOG descreve a forma pela distribuição das direções dos gradientes em células da imagem."},
+    {q:"No pipeline clássico de classificação de imagens, qual é a etapa manual?", o:["A coleta da imagem","A engenharia de características (escolher e calcular SIFT, HOG etc.)","A impressão do resultado","O treinamento da CNN"], c:1, e:"As features eram projetadas à mão e depois passadas a classificadores como SVM ou árvores de decisão. O deep learning aprende as features sozinho."}
+  ]
+},
+{
+  id: "cnn", nome: "Redes Neurais Convolucionais (CNN)", aula: "Aula 23",
+  desc: "Convolução, pooling, stride, padding, arquiteturas e tipos de convolução",
+  questoes: [
+    {q:"Quais são as três ideias principais das CNNs, inspiradas no córtex visual?", o:["Feromônio, evaporação e elitismo","Campos receptivos locais, compartilhamento de pesos e pooling","Crossover, mutação e seleção","Q-table, γ e ε"], c:1, e:"Cada neurônio vê só uma região; o mesmo filtro percorre a imagem toda; o pooling reduz a dimensão."},
+    {q:"Por que o compartilhamento de pesos reduz o número de parâmetros?", o:["Porque elimina as camadas densas","Porque o mesmo filtro (mesmos pesos) é aplicado em todas as posições da imagem","Porque usa menos imagens","Porque remove a ReLU"], c:1, e:"Um filtro 3×3 tem 9 pesos (por canal), não importa o tamanho da imagem. Numa MLP cada pixel teria pesos próprios."},
+    {q:"Entrada 32×32, filtro 5×5, stride 1 e sem padding. Qual é o tamanho da saída?", o:["32×32","30×30","28×28","27×27"], c:2, e:"Saída = (n + 2p − f)/s + 1 = (32 + 0 − 5)/1 + 1 = 28."},
+    {q:"Entrada 7×7, filtro 3×3, stride 2 e sem padding. Qual é o tamanho da saída?", o:["2×2","3×3","5×5","7×7"], c:1, e:"(7 − 3)/2 + 1 = 3."},
+    {q:"O que significa padding 'same'?", o:["Não adicionar bordas","Adicionar bordas para que a saída tenha o mesmo tamanho espacial da entrada (com stride 1)","Repetir a imagem","Usar o mesmo filtro em todas as camadas"], c:1, e:"Com padding 'valid' não há preenchimento e a saída encolhe."},
+    {q:"Uma janela 2×2 de max pooling contém os valores [1, 3; 2, 8]. Qual é a saída?", o:["1","3,5","8","14"], c:2, e:"O max pooling pega o maior valor da janela. O average pooling daria (1+3+2+8)/4 = 3,5."},
+    {q:"Qual é a função ReLU?", o:["f(x) = 1/(1 + e⁻ˣ)","f(x) = max(0, x)","f(x) = x²","f(x) = tanh(x)"], c:1, e:"Introduz não linearidade, é barata e reduz o problema de saturação dos gradientes."},
+    {q:"Na camada de saída de uma CNN para classificação multiclasse (ex.: 10 dígitos), usa-se:", o:["Sigmoid","Softmax","ReLU","Nenhuma ativação"], c:1, e:"Softmax transforma as saídas em probabilidades que somam 1. Sigmoid é usada na classificação binária."},
+    {q:"Para que serve o dropout?", o:["Aumentar a resolução","Evitar sobreajuste (overfitting), desligando neurônios aleatoriamente no treino","Acelerar a inferência","Normalizar a imagem"], c:1, e:"Foi popularizado pela AlexNet junto com ReLU, GPUs e data augmentation."},
+    {q:"Qual arquitetura venceu o ImageNet 2012 e é considerada o marco do deep learning moderno?", o:["LeNet-5","AlexNet","VGG-16","ResNet"], c:1, e:"LeNet-5 é a 'mãe' das CNNs (dígitos); VGG-16 (2014) empilha convoluções 3×3; ResNet (2015) introduz blocos residuais."},
+    {q:"Qual foi a principal inovação da ResNet?", o:["Convoluções 7×7","Blocos residuais (conexões de atalho), que permitem treinar redes muito profundas","Remover o pooling","Usar sigmoid"], c:1, e:"As conexões de atalho deixam o gradiente fluir pelas camadas, evitando a degradação em redes com dezenas ou centenas de camadas."},
+    {q:"O que a convolução dilatada (atrous) permite?", o:["Aumentar o campo receptivo sem aumentar o número de parâmetros","Reduzir a imagem pela metade","Recuperar os valores originais da imagem","Eliminar a ReLU"], c:0, e:"Ela insere 'buracos' entre os elementos do kernel, controlados pela taxa de dilatação. É popular em segmentação semântica."},
+    {q:"A convolução transposta é:", o:["O inverso matemático exato da convolução","Uma operação que reconstrói as dimensões espaciais (upsampling) com pesos aprendidos, sem recuperar os valores originais","Uma forma de pooling","O mesmo que dropout"], c:1, e:"Por isso não se deve chamá-la de 'deconvolução'. É usada em segmentação e geração de imagens."},
+    {q:"Qual a vantagem da convolução separável em profundidade (depthwise separable)?", o:["Aumenta muito os parâmetros","Reduz drasticamente parâmetros e custo, sendo base de redes para celulares (MobileNet, Xception)","Funciona só em tons de cinza","Substitui o treinamento"], c:1, e:"Ela separa a convolução espacial por canal (depthwise) da combinação entre canais (pointwise 1×1)."},
+    {q:"Na hierarquia de features de uma CNN, o que aprendem as primeiras camadas?", o:["Objetos completos (rostos, carros)","Features simples, como bordas e cantos","Rótulos das classes","A função de perda"], c:1, e:"Camadas intermediárias combinam bordas em partes; as finais reconhecem objetos inteiros."},
+    {q:"Sobre a base MNIST, é correto afirmar:", o:["Tem 1.000 imagens coloridas","Tem 60.000 imagens de treino e 10.000 de teste de dígitos manuscritos","É uma base de detecção com 80 classes","É uma base de vídeos"], c:1, e:"As imagens são 28×28 em tons de cinza. A base de detecção com 80 classes é a COCO."}
+  ]
+},
+{
+  id: "deteccao", nome: "Detecção de Objetos (R-CNN e YOLO)", aula: "Aula 24",
+  desc: "Classificação × detecção, família R-CNN, YOLO, Darknet e COCO",
+  questoes: [
+    {q:"Qual a diferença entre classificação e detecção de objetos?", o:["Não há diferença","Classificação diz qual classe aparece na imagem; detecção diz o que é e onde está (bounding boxes)","Detecção não usa CNN","Classificação encontra vários objetos"], c:1, e:"A detecção é mais complexa porque também prevê coordenadas de caixas, para vários objetos."},
+    {q:"Como a R-CNN (2014) gera as regiões candidatas?", o:["Com uma Region Proposal Network","Com o Selective Search, cerca de 2.000 regiões por imagem","Dividindo a imagem em grade S×S","Com o detector de Harris"], c:1, e:"Cada região é redimensionada e passada individualmente pela CNN, o que deixa o processo lento."},
+    {q:"Na R-CNN original, quem faz a classificação das features extraídas?", o:["Softmax integrada","SVMs lineares, uma por classe","Um algoritmo genético","O YOLO"], c:1, e:"Além disso, um regressor linear separado refina as caixas. São três etapas de treino independentes."},
+    {q:"Qual a principal inovação da Fast R-CNN?", o:["Region Proposal Network","Processar a imagem uma única vez na CNN e usar ROI Pooling","Eliminar a CNN","Usar grade 13×13"], c:1, e:"Ela ficou bem mais rápida (≈0,5 s por imagem), mas o Selective Search continuou sendo um gargalo."},
+    {q:"O que a Faster R-CNN acrescentou?", o:["Selective Search mais rápido","Uma rede neural de propostas de região (RPN), integrada ao modelo","SVMs por classe","Algoritmos genéticos"], c:1, e:"Com a RPN, até as propostas de região passaram a ser aprendidas pela rede."},
+    {q:"O que significa YOLO e qual sua ideia central?", o:["You Only Learn Once; treina uma vez só","You Only Look Once; detecta e classifica em uma única passada, tratando a detecção como regressão","Your Own Local Optimizer; um PSO","Yet Another Object Library; uma biblioteca"], c:1, e:"O YOLO é de uma etapa; a família R-CNN é de duas etapas (propor regiões e depois classificar)."},
+    {q:"Como o YOLO organiza a previsão sobre a imagem?", o:["Gera 2.000 regiões com Selective Search","Divide a imagem em uma grade S×S; cada célula prevê B caixas com confiança e probabilidades de classe","Usa uma janela deslizante em todas as escalas","Classifica a imagem inteira sem caixas"], c:1, e:"A pontuação final combina a confiança da caixa com a probabilidade da classe; caixas abaixo de um limiar (ex.: 30%) são descartadas."},
+    {q:"Comparando R-CNN e YOLO, qual afirmação é correta?", o:["R-CNN é mais rápido","YOLO é muito mais rápido e ideal para tempo real; R-CNN prioriza precisão com processamento lento","Os dois são de uma única etapa","YOLO não usa CNN"], c:1, e:"A R-CNN original levava cerca de 47 a 50 segundos por imagem."},
+    {q:"O que é a Darknet no contexto do YOLO?", o:["Uma base de dados","A rede/framework open source escrito em C, com suporte a GPU, criado por Joseph Redmon","Um tipo de pooling","Uma variante da R-CNN"], c:1, e:"'Darknet' (rede escura) dá nome tanto à arquitetura quanto ao framework usado pelo YOLO."},
+    {q:"Quantas categorias de objetos tem a base COCO?", o:["10","20","80","1000"], c:2, e:"80 categorias, como carros, bicicletas, animais, guarda-chuvas e bolsas. 1000 é o número de classes do ImageNet."},
+    {q:"A métrica IoU (Intersection over Union) mede:", o:["A velocidade em FPS","A sobreposição entre a caixa prevista e a caixa real: área da interseção ÷ área da união","O número de classes","A taxa de aprendizado"], c:1, e:"IoU = 1 é sobreposição perfeita; 0, nenhuma. É a base de métricas como o mAP."},
+    {q:"Qual método clássico de detecção, anterior ao deep learning, foi proposto por Viola e Jones (2001)?", o:["HOG","Haar Cascades","YOLO","SIFT"], c:1, e:"HOG (Dalal e Triggs, 2005) foi outro marco clássico, muito usado para pedestres."}
+  ]
+},
+{
+  id: "robotica", nome: "Introdução à Robótica", aula: "Aula 25",
+  desc: "Sensores, atuadores, Arduino, controle PID, Webots e gêmeos digitais",
+  questoes: [
+    {q:"Qual é o ciclo básico de um sistema robótico?", o:["Perceber → pensar → agir","Treinar → testar → validar","Selecionar → cruzar → mutar","Aquisição → segmentação → classificação"], c:0, e:"Sensores percebem, o controlador (microcontrolador) decide e os atuadores (motores) agem."},
+    {q:"Na anatomia do robô, o que corresponde ao 'sistema nervoso'?", o:["Os motores","A estrutura mecânica","O microcontrolador","A bateria"], c:2, e:"Esqueleto = estrutura; sentidos = sensores; músculos = atuadores e motores; metabolismo = fonte de energia."},
+    {q:"Como o sensor ultrassônico HC-SR04 mede a distância?", o:["Pela cor do objeto","Emite um pulso sonoro (Trig), recebe o eco (Echo) e calcula a distância pelo tempo de ida e volta da onda","Por infravermelho térmico","Pela aceleração"], c:1, e:"Distância = (tempo × velocidade do som) / 2, porque a onda vai e volta."},
+    {q:"O eco do HC-SR04 volta após 2 ms. Com o som a 343 m/s, a que distância está o objeto?", o:["≈ 17 cm","≈ 34 cm","≈ 69 cm","≈ 686 cm"], c:1, e:"Distância = (0,002 s × 343 m/s) / 2 = 0,343 m ≈ 34 cm."},
+    {q:"Qual a diferença entre um motor CC e um servomotor?", o:["O servo gira continuamente","Motor CC: rotação contínua, velocidade por tensão (tração de rodas); servo: trava em um ângulo exato (juntas de braços)","São iguais","O motor CC não precisa de energia"], c:1, e:"O servo exige sinal modulado para determinar o ângulo, geralmente entre 0° e 180°."},
+    {q:"No Arduino, para que servem os pinos PWM?", o:["Ler sinais analógicos","Simular saídas analógicas variando a largura do pulso, por exemplo para controlar a velocidade de motores CC","Conectar à internet","Armazenar o programa"], c:1, e:"Os pinos analógicos (ADC) fazem a leitura de sinais contínuos; os digitais operam em 0 V ou 5 V."},
+    {q:"Qual a diferença entre controle em malha aberta e em malha fechada?", o:["Não há diferença","Malha aberta executa sem verificar o resultado; malha fechada mede a saída com um sensor (feedback) e corrige o erro","Malha fechada não usa controlador","Malha aberta usa PID"], c:1, e:"Em malha aberta o robô não corrige perturbações (ex.: atrito extra no piso)."},
+    {q:"No controlador PID, qual termo pode causar overshoot (ultrapassar o objetivo) se for muito alto?", o:["Proporcional (P)","Integral (I)","Derivativo (D)","Nenhum"], c:0, e:"O P dá o impulso proporcional ao erro presente. Muito alto, o sistema passa do setpoint."},
+    {q:"Qual termo do PID acumula os erros passados e elimina o desvio em regime estacionário?", o:["Proporcional","Integral","Derivativo","Feedback"], c:1, e:"O I garante que o robô atinja 100% do objetivo."},
+    {q:"Qual termo do PID observa a taxa de variação do erro e amortece oscilações?", o:["Proporcional","Integral","Derivativo","Setpoint"], c:2, e:"O D 'prevê' o erro futuro e funciona como amortecedor, suavizando a frenagem."},
+    {q:"No Webots, qual é a separação básica de uma simulação?", o:["Treino e teste","O mundo (arquivo VRML com ambiente, malhas e física) e o controlador (código C/C++ ou Python)","Hardware e firmware","Sensor e atuador"], c:1, e:"O motor de física ODE calcula colisões, inércia e gravidade; o controlador lê sensores e envia comandos às juntas."},
+    {q:"No fluxo de desenvolvimento híbrido, qual é a ordem das etapas?", o:["Compilação cruzada → simulação → hardware-in-the-loop","Simulação pura → sessão remota (hardware-in-the-loop) → compilação cruzada para o microcontrolador","Hardware → simulação → descarte","Só simulação"], c:1, e:"Primeiro valida-se no simulador (risco zero), depois testa-se o atrito real com o PC fazendo os cálculos, e por fim o código vira firmware no robô."},
+    {q:"O que é um gêmeo digital (digital twin)?", o:["Um robô reserva idêntico","Uma simulação sincronizada em tempo real com a máquina física por telemetria, capaz de prever falhas","Um backup do código","Um segundo sensor"], c:1, e:"É uma tendência da Indústria 4.0: a simulação continua acompanhando a máquina depois que ela entra em operação."}
+  ]
+}
+];
+
+</script>
+<script>
+(function(){
+  "use strict";
+  var app = document.getElementById("app");
+  var LETRAS = "ABCDEFGH";
+  var GERAL_N = 20;
+  var store = {
+    get: function(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  var modo = store.get("sim_modo") === "prova" ? "prova" : "estudo";
+  var estado = null;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function embaralhar(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function totalQuestoes(){ return CATEGORIAS.reduce(function(s,c){ return s + c.questoes.length; }, 0); }
+
+  function atualizarModos(){
+    document.querySelectorAll(".modes button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.mode === modo));
+    });
+  }
+  document.querySelectorAll(".modes button").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (b.dataset.mode === modo) return;
+      modo = b.dataset.mode; store.set("sim_modo", modo); atualizarModos();
+      if (estado) iniciar(estado.cat.id);
+    });
+  });
+  atualizarModos();
+
+  function prepararQuestao(q, cat){
+    var idx = embaralhar(q.o.map(function(_, i){ return i; }));
+    return { q:q.q, e:q.e, ops: idx.map(function(i){ return q.o[i]; }), certa: idx.indexOf(q.c), cat: cat };
+  }
+
+  function home(){
+    estado = null;
+    document.title = "Simulados · Inteligência Artificial e Computacional";
+    var h = '<p class="hint"><b>Modo estudo:</b> mostra a correção logo após cada resposta. <b>Modo prova:</b> corrige tudo só no final.</p><div class="grid">';
+    h += cardHTML({ id:"geral", nome:"Simulado geral", aula:"Todas as aulas",
+      desc:"20 questões sorteadas de todos os temas", n: GERAL_N }, true);
+    CATEGORIAS.forEach(function(c){ h += cardHTML(c, false); });
+    h += "</div>";
+    app.innerHTML = h;
+    app.querySelectorAll(".card").forEach(function(el){
+      el.addEventListener("click", function(){ location.hash = "#/" + el.dataset.id; });
+    });
+  }
+
+  function cardHTML(c, geral){
+    var n = geral ? c.n : c.questoes.length;
+    var best = store.get("sim_best_" + c.id);
+    return '<button type="button" class="card' + (geral ? " geral" : "") + '" data-id="' + c.id + '">' +
+      '<span class="tag">' + esc(c.aula) + '</span><h3>' + esc(c.nome) + '</h3><p>' + esc(c.desc) + '</p>' +
+      '<span class="meta"><span>' + n + ' questões</span>' +
+      (best !== null ? '<span class="best">Melhor: ' + best + '%</span>' : '<span>Não feito</span>') + '</span></button>';
+  }
+
+  function iniciar(id){
+    var cat, lista;
+    if (id === "geral"){
+      cat = { id:"geral", nome:"Simulado geral", aula:"Todas as aulas" };
+      var todas = [];
+      CATEGORIAS.forEach(function(c){ c.questoes.forEach(function(q){ todas.push(prepararQuestao(q, c.nome)); }); });
+      lista = embaralhar(todas).slice(0, GERAL_N);
+    } else {
+      cat = CATEGORIAS.filter(function(c){ return c.id === id; })[0];
+      if (!cat){ location.hash = ""; return; }
+      lista = embaralhar(cat.questoes).map(function(q){ return prepararQuestao(q, null); });
+    }
+    document.title = cat.nome + " · Simulados";
+    estado = { cat:cat, lista:lista, i:0, resp: lista.map(function(){ return null; }), fim:false };
+    render();
+    window.scrollTo(0,0);
+  }
+
+  function render(){
+    if (estado.fim) return resultado();
+    var s = estado, q = s.lista[s.i], r = s.resp[s.i];
+    var mostrar = modo === "estudo" && r !== null;
+    var respondidas = s.resp.filter(function(x){ return x !== null; }).length;
+    var h = '<div class="quizhead"><div><h2>' + esc(s.cat.nome) + '</h2><div class="sub">' + esc(s.cat.aula) +
+      ' · ' + (modo === "estudo" ? "Modo estudo" : "Modo prova") + '</div></div>' +
+      '<button type="button" class="btn" id="sair">← Temas</button></div>' +
+      '<div class="bar" aria-hidden="true"><i style="width:' + (100*respondidas/s.lista.length) + '%"></i></div>' +
+      '<section class="q" aria-live="polite"><div class="num">Questão ' + (s.i+1) + ' de ' + s.lista.length +
+      (q.cat ? '<span class="from">' + esc(q.cat) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(q.q) + '</h3><div class="opts">';
+    q.ops.forEach(function(op, k){
+      var cls = "opt";
+      if (mostrar){ if (k === q.certa) cls += " ok"; else if (k === r) cls += " bad"; }
+      else if (k === r) cls += " sel";
+      h += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (mostrar ? " disabled" : "") +
+        '><span class="l">' + LETRAS[k] + '</span><span>' + esc(op) + '</span></button>';
+    });
+    h += '</div>';
+    if (mostrar){
+      var acertou = r === q.certa;
+      h += '<div class="fb ' + (acertou ? "ok" : "bad") + '"><b>' + (acertou ? "Correto!" :
+        "Resposta correta: " + LETRAS[q.certa]) + '</b>' + esc(q.e) + '</div>';
+    }
+    h += '</section><div class="nav"><button type="button" class="btn" id="ant"' + (s.i === 0 ? " disabled" : "") + '>Anterior</button>';
+    var ultima = s.i === s.lista.length - 1;
+    h += ultima ? '<button type="button" class="btn primary" id="fim">Ver resultado</button>'
+                : '<button type="button" class="btn primary" id="prox">Próxima</button>';
+    h += '</div>';
+    app.innerHTML = h;
+
+    app.querySelectorAll(".opt").forEach(function(b){
+      b.addEventListener("click", function(){
+        if (modo === "estudo" && s.resp[s.i] !== null) return;
+        s.resp[s.i] = Number(b.dataset.k); render();
+      });
+    });
+    document.getElementById("sair").addEventListener("click", function(){ location.hash = ""; });
+    document.getElementById("ant").addEventListener("click", function(){ s.i--; render(); });
+    var prox = document.getElementById("prox");
+    if (prox) prox.addEventListener("click", function(){ s.i++; render(); window.scrollTo(0,0); });
+    var fim = document.getElementById("fim");
+    if (fim) fim.addEventListener("click", function(){
+      var faltam = s.resp.filter(function(x){ return x === null; }).length;
+      if (faltam && !confirm("Faltam " + faltam + " questão(ões) sem resposta. Ver o resultado mesmo assim?")) return;
+      s.fim = true; render(); window.scrollTo(0,0);
+    });
+  }
+
+  function resultado(){
+    var s = estado, acertos = 0;
+    s.lista.forEach(function(q, i){ if (s.resp[i] === q.certa) acertos++; });
+    var pct = Math.round(100 * acertos / s.lista.length);
+    var chave = "sim_best_" + s.cat.id, best = store.get(chave);
+    if (best === null || pct > best) store.set(chave, pct);
+    var msg = pct >= 90 ? "Excelente! Você domina este tema." :
+              pct >= 70 ? "Muito bom! Revise as questões que errou." :
+              pct >= 50 ? "No caminho certo. Vale reler os slides deste tema." :
+                          "Hora de revisar este tema com calma e tentar de novo.";
+    var h = '<div class="result"><div class="sub">' + esc(s.cat.nome) + '</div><div class="big">' + pct + '%</div>' +
+      '<p class="msg">' + acertos + ' de ' + s.lista.length + ' acertos. ' + msg + '</p><div class="actions">' +
+      '<button type="button" class="btn primary" id="refazer">Refazer</button>' +
+      '<button type="button" class="btn" id="voltar">← Outros temas</button></div></div>';
+    h += '<div class="review"><h3>Correção</h3>';
+    s.lista.forEach(function(q, i){
+      var r = s.resp[i], ok = r === q.certa;
+      h += '<div class="rv' + (ok ? " okk" : "") + '"><p><b>' + (i+1) + '. ' + esc(q.q) + '</b></p>' +
+        '<p class="ans">' + (ok ? "✓ " : "✗ Sua resposta: " + (r === null ? "em branco" : esc(q.ops[r])) + "<br>✓ ") +
+        'Correta: ' + esc(q.ops[q.certa]) + '</p><p class="exp">' + esc(q.e) + '</p></div>';
+    });
+    h += '</div>';
+    app.innerHTML = h;
+    document.getElementById("refazer").addEventListener("click", function(){ iniciar(s.cat.id); });
+    document.getElementById("voltar").addEventListener("click", function(){ location.hash = ""; });
+  }
+
+  function rota(){
+    var m = location.hash.match(/^#\/([\w-]+)/);
+    if (m) iniciar(m[1]); else home();
+  }
+  window.addEventListener("hashchange", rota);
+  rota();
+})();
+</script>
+</body>
+</html>
